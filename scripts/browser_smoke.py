@@ -124,9 +124,12 @@ def main():
                 expect(page.locator('#parameters-table')).to_contain_text('浏览器试验方案')
                 page.click('[data-target="model-admin"]')
                 page.fill('#model-name','浏览器候选版本')
-                options=page.locator('#model-param option').all_text_contents()
-                label=next(x for x in options if '浏览器试验方案' in x)
-                page.select_option('#model-param',label=label)
+                # The model page loads its parameter options asynchronously.
+                candidate_parameter = page.locator('#model-param option').filter(
+                    has_text='浏览器试验方案'
+                )
+                expect(candidate_parameter).to_have_count(1)
+                page.select_option('#model-param', value=candidate_parameter.get_attribute('value'))
                 page.click('#model-register button')
                 expect(page.locator('#model-list')).to_contain_text('浏览器候选版本')
                 page.select_option('#model-candidate',label='浏览器候选版本')

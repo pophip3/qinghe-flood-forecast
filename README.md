@@ -2,15 +2,29 @@
 
 版本：1.2.0（课程个人项目源码版）。基于一期新安江模型，提供数据入库与质控、一键及定时起报、过程线与结果查询、参数方案管理、审核签发、运行追溯、河道出流滚动校正、教学预警消息及降雨情景集合预报。使用课程模拟观测数据。
 
+## 二期课程交付
+
+这是青河流域洪水预报系统的公共源码仓库。课程最新总结报告、需求、架构、运维和测试证据随独立文档包提交。
+
+报告第 8.2 节引用的源码基准为 [`98f9ec6ed8ee`](https://github.com/pophip3/qinghe-flood-forecast/commit/98f9ec6ed8eebe3a2558f6849258aa808860abb2)。[GitHub Actions 第 2 次验收](https://github.com/pophip3/qinghe-flood-forecast/actions/runs/52037534834)的 Python 3.11、3.13、Docker Compose/HTTP 和 Chromium 四项作业全部通过。
+
 ## 快速启动
 
-安装 Docker Desktop 或 Docker Engine + Compose 后，在仓库根目录运行：
+安装 Git 和 Docker Desktop（或 Docker Engine 与 Compose）后，克隆并启动：
 
 ```bash
-docker compose up --build
+git clone https://github.com/pophip3/qinghe-flood-forecast.git
+cd qinghe-flood-forecast
+docker compose up -d --build --wait
 ```
 
-访问 http://localhost:8000 。Compose 只映射本机端口，数据库保存在 `runtime/`。Docker 配置已提供，远程构建与验收结果见仓库 Actions；个人目标电脑需要独立实测。
+访问 http://127.0.0.1:8000。Compose 只映射本机端口，数据库保存在 `runtime/`。个人目标电脑 Docker 部署仍待实测。
+
+```bash
+docker compose ps
+python scripts/http_smoke.py http://127.0.0.1:8000
+docker compose down
+```
 
 不用 Docker 时，推荐 Python 3.12（本机实测），3.11/3.13 为 CI 验证目标，运行：
 
@@ -22,7 +36,14 @@ python -m uvicorn app.model_api:app --host 127.0.0.1 --port 8001
 QINGHE_MODEL_URL=http://127.0.0.1:8001 python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
-Windows PowerShell 的终端 B 先执行 `$env:QINGHE_MODEL_URL="http://127.0.0.1:8001"`，再运行同一 Uvicorn 命令。未设置 QINGHE_MODEL_URL 时为兼容本地模式，不符合独立模型部署验收。
+Windows PowerShell 的终端 B 执行：
+
+```powershell
+$env:QINGHE_MODEL_URL = "http://127.0.0.1:8001"
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+业务服务需配置 `QINGHE_MODEL_URL` 才会调用独立模型服务。
 
 首次启动自动导入四场教学数据和一期冻结方案。默认本地演示账号如下：
 
@@ -52,7 +73,7 @@ Windows PowerShell 的终端 B 先执行 `$env:QINGHE_MODEL_URL="http://127.0.0.
 
 ## 选做范围
 
-O1 已实现按观测到达顺序修正马斯京根河道出流状态、继续预测与快照回放；O2 已实现阈值自动判定、规则版本与站内消息；O3 已实现并发情景正演、经验分位数区间与可复算结果；O4 工作台已接入上述业务。O1 使用教学历史观测回放或手动输入，未来降雨沿用已冻结情景，未接入真实观测站；O2 未接入外部短信/邮件。默认 400、800 m³/s 是自定教学阈值，不是官方警戒标准；集合区间并非真实洪水概率置信区间。
+O1 已实现按观测到达顺序修正马斯京根河道出流状态、继续预测与快照回放；O2 已实现阈值自动判定、规则版本与站内消息；O3 已实现并发情景正演、经验分位数区间与可复算结果；O4 工作台已接入上述业务。O1 使用教学历史观测回放或手动输入，未来降雨沿用已冻结情景，未接入真实观测站；O2 的 HTTP 通知已用本地接收端验证，实际值班群尚未接入。默认 400、800 m³/s 是自定教学阈值，不是官方警戒标准；集合区间并非真实洪水概率置信区间。
 
 ## 测试与接口
 
@@ -106,7 +127,7 @@ runtime/              本地数据库目录（交付不包含运行数据库）
 
 可在首次初始化前通过 `QINGHE_ADMIN_PASSWORD`、`QINGHE_FORECASTER_PASSWORD`、`QINGHE_REVIEWER_PASSWORD`、`QINGHE_VIEWER_PASSWORD` 环境变量设置自定义密码（至少 10 字符）。已有账号不会因环境变量变化自动重置。课堂默认账号仅用于本地演示，不将服务直接暴露到公网。
 
-本 GitHub 仓库仅包含课程源码、README、运行与自动测试所需的最小数据及配置，不含报告、项目文档、历史截图、运行数据库。完整本机开发 Git 历史随课程代码交付包另行保留；此远程仓库从 1.2.0 源码快照开始，不补造此前四周的远程提交历史。
+公共仓库的课程源码历史从 1.2.0 快照开始。课程总结报告表 8-1 记录了此前的本地开发历史。源码及验收所需数据、接口契约和 CI 配置可从此仓库获取。
 
 ## 1.2.0 交付补充
 

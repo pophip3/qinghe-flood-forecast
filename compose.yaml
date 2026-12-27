@@ -1,0 +1,41 @@
+services:
+  model:
+    build: .
+    command: ["uvicorn", "app.model_api:app", "--host", "0.0.0.0", "--port", "8001", "--workers", "1"]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/health', timeout=4)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+  forecast:
+    build: .
+    depends_on:
+      model:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - ./runtime:/app/runtime
+    environment:
+      - QINGHE_MODEL_URL=http://model:8001
+      - QINGHE_MODEL_TIMEOUT_SECONDS=${QINGHE_MODEL_TIMEOUT_SECONDS:-20}
+      - QINGHE_QC_INTERVAL_SECONDS=${QINGHE_QC_INTERVAL_SECONDS:-60}
+      - QINGHE_WARNING_WATCH=${QINGHE_WARNING_WATCH:-400}
+      - QINGHE_WARNING_SEVERE=${QINGHE_WARNING_SEVERE:-800}
+      - QINGHE_SIGN_MIN_DC=${QINGHE_SIGN_MIN_DC:-0.85}
+      - QINGHE_INBOX_DIR=${QINGHE_INBOX_DIR:-}
+      - QINGHE_NOTIFICATION_URL=${QINGHE_NOTIFICATION_URL:-}
+      - QINGHE_NOTIFICATION_SECRET=${QINGHE_NOTIFICATION_SECRET:-}
+      - QINGHE_DB_PATH=/app/runtime/qinghe.sqlite3
+      - QINGHE_ADMIN_PASSWORD=${QINGHE_ADMIN_PASSWORD:-QH-admin-2026}
+      - QINGHE_FORECASTER_PASSWORD=${QINGHE_FORECASTER_PASSWORD:-QH-forecaster-2026}
+      - QINGHE_REVIEWER_PASSWORD=${QINGHE_REVIEWER_PASSWORD:-QH-reviewer-2026}
+      - QINGHE_VIEWER_PASSWORD=${QINGHE_VIEWER_PASSWORD:-QH-viewer-2026}
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=4)"]
+      interval: 25s
+      timeout: 7s
+      retries: 3
+      start_period: 45s

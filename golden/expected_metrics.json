@@ -1,0 +1,30 @@
+{
+  "event1": {
+    "DC": 0.9997167875493227,
+    "RMSE(m3/s)": 1.263653092331578,
+    "balance_max_mm": 1.2989609388114332e-14,
+    "periods": 40,
+    "use": "calibration"
+  },
+  "event2": {
+    "DC": 0.9983552723725011,
+    "RMSE(m3/s)": 9.250528812812922,
+    "balance_max_mm": 1.4210854715202004e-14,
+    "periods": 40,
+    "use": "calibration"
+  },
+  "event3": {
+    "DC": 0.9997565224116,
+    "RMSE(m3/s)": 2.861581313410973,
+    "balance_max_mm": 1.0658141036401503e-14,
+    "periods": 40,
+    "use": "calibration"
+  },
+  "event4": {
+    "DC": 0.9989764693692992,
+    "RMSE(m3/s)": 3.6418052355495294,
+    "balance_max_mm": 1.4210854715202004e-14,
+    "periods": 40,
+    "use": "holdout"
+  }
+}

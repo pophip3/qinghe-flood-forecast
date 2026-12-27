@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>青河流域洪水预报系统 · 二期</title>
+  <link rel="stylesheet" href="/assets/style.css">
+  <script src="/assets/site.js" defer></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="brand-mark">QH</div>
+    <div class="brand-copy"><strong>青河流域洪水预报系统</strong><small>二期 · 一期新安江模型业务化演示</small></div>
+    <span class="env">教学模拟数据</span>
+    <span id="identity" class="hint"></span><button class="outline" id="logout" hidden>退出</button>
+    <a class="doc-link" href="/docs" target="_blank" rel="noreferrer">API 文档</a>
+  </header>
+  <main id="login-panel" class="login-wrap">
+    <article class="panel login-card"><h1>登录预报工作台</h1><p class="hint">请使用课堂演示账号。预报员负责起报和提交，审核员负责签发，管理员管理参数方案。</p>
+    <form id="login-form" class="form-stack"><label>账号<select id="login-user"><option value="forecaster">预报员 · forecaster</option><option value="reviewer">审核员 · reviewer</option><option value="admin">管理员 · admin</option><option value="viewer">只读用户 · viewer</option></select></label><label>密码<input id="login-password" type="password" autocomplete="current-password" required></label><button class="primary" type="submit">登录</button></form>
+    <p class="hint">首次启动的本地演示密码：QH-账号-2026（例如 QH-forecaster-2026）。</p><p id="login-error" role="alert" class="login-error"></p></article>
+  </main>
+  <div class="layout" hidden>
+    <nav class="sidebar" aria-label="主导航">
+      <div class="nav-label">工作台</div>
+      <button class="nav-button active" data-target="overview"><span>▣</span> 总览</button>
+      <button class="nav-button" data-target="data"><span>↥</span> 数据入库与质控 <em>M1</em></button>
+      <button class="nav-button" data-target="forecast"><span>↗</span> 起报与结果 <em>M2·M3</em></button>
+      <button class="nav-button" data-target="parameters"><span>☷</span> 参数方案 <em>M4</em></button>
+      <button class="nav-button" data-target="audit"><span>◷</span> 运行留痕 <em>M5</em></button>
+      <button class="nav-button" data-target="correction"><span>↻</span> 滚动校正 <em>O1</em></button>
+      <button class="nav-button" data-target="warnings"><span>◇</span> 预警消息 <em id="warning-count">O2</em></button>
+      <button class="nav-button" data-target="ensemble"><span>≋</span> 集合预报 <em>O3</em></button>
+      <button class="nav-button" data-target="model-admin"><span>☷</span> 模型发布 <em>UC4</em></button>
+      <button class="nav-button" data-target="quality"><span>◇</span> 质量巡检 <em>UC5</em></button>
+      <div class="side-foot">模型：新安江三层蒸散发 / 蓄满产流 / 三水源 / 马斯京根河道演算<br><br>计算时段：6 h</div>
+    </nav>
+    <main class="workspace">
+      <div id="notice" role="status" class="notice" hidden></div>
+      <section class="page active" id="overview">
+        <div class="page-heading"><div><h1>运行总览</h1><p>从原始数据、模型预报到结果签发的完整记录</p></div><button class="outline" id="refresh">刷新数据</button></div>
+        <div class="stats-grid">
+          <article class="stat"><span>已入库数据版本</span><strong id="stat-datasets">–</strong><small>不可变版本</small></article>
+          <article class="stat"><span>成功预报次数</span><strong id="stat-runs">–</strong><small>完整过程线</small></article>
+          <article class="stat"><span>已签发预报</span><strong id="stat-issued">–</strong><small>质量门槛审核</small></article>
+          <article class="stat"><span>质量问题记录</span><strong id="stat-issues">–</strong><small>拒绝数据也留痕</small></article>
+        </div>
+        <div class="two-cols">
+          <article class="panel"><h2>工作流程</h2><div class="workflow"><span>① 数据导入与质控</span><b>→</b><span>② 选择方案并运行</span><b>→</b><span>③ 查看过程线</span><b>→</b><span>④ 审核签发</span></div><p class="hint">课程数据用于系统流程验证。演示环境不连接真实气象站，也不作为实时洪水预警系统。</p></article>
+          <article class="panel"><h2>当前模型</h2><dl class="facts"><dt>有效参数方案</dt><dd id="active-name">–</dd><dt>核心参数</dt><dd>16 个</dd><dt>模型计算模式</dt><dd>conservative（守恒）</dd><dt>数据库</dt><dd>SQLite</dd></dl></article>
+        </div>
+        <article class="panel"><div class="panel-heading"><h2>最近预报</h2><button class="text-button" data-go="forecast">进入预报页面 →</button></div><div id="recent-runs" class="table-wrap"></div></article>
+      </section>
+      <section class="page" id="data">
+        <div class="page-heading"><div><h1>数据入库与质量检查</h1><p>M1 · 缺测、负值、时间乱序及泰森加权一致性</p></div></div>
+        <div class="two-cols">
+          <article class="panel"><h2>导入洪水数据</h2><form id="upload-form" class="form-stack"><label>事件编号<input id="event-name" name="event_name" value="event1" required pattern="[a-zA-Z0-9_-]+" placeholder="event1 / event2 ..."></label><label>CSV 文件<input id="file-input" type="file" accept=".csv,text/csv" required></label><details><summary>新事件的初始状态（可选）</summary><p class="hint">上传 event1—event4 时使用原始课程初态；自定义事件需提供 JSON。</p><textarea id="state-json" rows="3" placeholder='{"WU":20,"WL":1.8,"WD":0,"S":25,"QS":0.5,"QI":3,"QG":6}'></textarea></details><button type="submit" class="primary">校验并入库</button></form><p class="hint">原始 CSV 不插补、不覆盖，异常记录保存后拒绝入库。</p></article>
+          <article class="panel"><h2>数据质量规则</h2><div class="rule"><b>列结构检查</b><span>时间、六站降雨、面雨量、EM、Q 必须齐全</span></div><div class="rule"><b>数值检查</b><span>拒绝空值、−999、负值和非数值</span></div><div class="rule"><b>时序检查</b><span>严格递增，间隔固定 6 小时</span></div><div class="rule"><b>面雨量检查</b><span>六站泰森加权最大偏差不超过 0.05 mm</span></div></article>
+        </div>
+        <article class="panel"><div class="panel-heading"><h2>数据版本</h2><span class="hint">入库成功后立即可用于预报</span></div><div class="table-wrap" id="datasets-table"></div><div class="table-wrap" id="data-preview"></div></article>
+        <article class="panel"><h2>导入与异常记录</h2><div class="table-wrap" id="ingestions-table"></div><div id="issues-detail" class="issues-detail" hidden></div></article>
+      </section>
+      <section class="page" id="forecast">
+        <div class="page-heading"><div><h1>洪水预报与结果管理</h1><p>M2 · 一键 / 定时起报 &nbsp; · &nbsp; M3 · 观测—模拟过程线与指标</p></div></div>
+        <div class="two-cols">
+          <article class="panel"><h2>发起一次预报</h2><form id="forecast-form" class="form-stack"><label>数据版本<select id="forecast-dataset" required></select></label><label>参数方案<select id="forecast-parameter"><option value="">按模型发布配置（或生效参数）</option></select></label><button type="submit" class="primary">运行新安江模型</button></form></article>
+          <article class="panel"><h2>定时起报</h2><p class="hint">选择数据和参数版本，服务器运行期间按周期自动执行；可停用任务。</p><form id="schedule-form" class="form-stack"><label>起报间隔（分钟）<input type="number" id="schedule-minutes" value="60" min="1" max="10080"></label><button type="submit" class="outline">创建定时任务</button></form><div id="schedules-table" class="table-wrap compact-table"></div></article>
+        </div>
+        <article class="panel"><div class="panel-heading"><h2>预报过程线</h2><span id="current-run-caption" class="hint">请选择下方预报记录</span></div><canvas id="hydrograph" height="350" aria-label="实测与模拟流量对比图"></canvas><div class="chart-key"><label class="key-observed"><input type="checkbox" id="show-observed" checked> 实测流量 Qobs</label><span class="key-simulated">模拟流量 Qsim</span><span class="key-rainfall">面雨量 P</span></div><div id="metrics" class="metric-grid"></div><p id="run-warning" class="hint"></p><div class="toolbar"><button class="primary" id="submit-run" disabled>提交审核</button><button class="primary" id="sign-run" disabled>审核并签发</button><button class="outline" id="reject-run" disabled>退回</button><button class="outline" id="replay-run" disabled>从快照重新计算</button><button class="outline" id="snapshot-run" disabled>下载快照</button><button class="outline" id="export-run" disabled>导出签发产品 CSV</button><button class="outline" id="export-json" disabled>产品 JSON</button><button class="outline" id="export-errors" disabled>误差分析 CSV</button><span id="run-feedback" class="hint"></span></div><label class="hint">审核说明 / 退回原因<input id="review-note" class="review-note" maxlength="200" placeholder="填写审核或退回说明"></label><div id="review-history" class="table-wrap"></div></article>
+        <article class="panel"><div class="panel-heading"><h2>预报历史</h2><div class="filter-controls"><label>事件<select id="filter-event"><option value="">全部</option></select></label><label>状态<select id="filter-status"><option value="">全部</option><option value="completed">已计算</option><option value="pending">待审核</option><option value="issued">已签发</option><option value="rejected">已退回</option></select></label></div></div><div id="runs-table" class="table-wrap"></div><div class="toolbar history-pager"><button class="outline" id="runs-prev" disabled>上一页</button><span id="runs-page" class="hint"></span><button class="outline" id="runs-next" disabled>下一页</button></div></article>
+      </section>
+      <section class="page" id="parameters">
+        <div class="page-heading"><div><h1>参数版本与方案管理</h1><p>M4 · 新增、归档删除、切换和比较</p></div></div>
+        <div class="two-cols">
+          <article class="panel"><h2>创建参数方案</h2><form id="param-form" class="form-stack"><label>方案名称<input id="scenario-name" value="试验方案" maxlength="60"></label><label>继承的版本<select id="base-param"></select></label><div class="form-line"><label>修改参数<select id="change-param"></select></label><label>修改为<input id="change-value" type="number" step="any" required></label></div><label class="check-label"><input id="activate-created" type="checkbox"> 创建后立即切换为生效方案</label><button class="primary" type="submit">保存新版本</button></form><p class="hint">每次保存创建一个新版本，不覆盖原参数。范围、汇流和河道演算约束在服务端验证。</p></article>
+          <article class="panel"><h2>参数方案比较</h2><form id="compare-form" class="form-stack"><label>左侧版本<select id="param-left"></select></label><label>右侧版本<select id="param-right"></select></label><button class="outline" type="submit">查看差异</button></form><div id="diff-table" class="table-wrap"></div></article>
+        </div>
+        <article class="panel"><h2>已保存的版本</h2><div class="table-wrap" id="parameters-table"></div></article>
+      </section>
+      <section class="page" id="model-admin">
+        <div class="page-heading"><div><h1>模型发布管理</h1><p>UC4 · 登记参数绑定版本、灰度比例、回滚</p></div></div>
+        <article class="panel"><h2>发布版本</h2><div id="model-list" class="table-wrap"></div>
+        <form id="model-register" class="form-stack"><label>版本名称<input id="model-name" required maxlength="80"></label><label>绑定参数<select id="model-param"></select></label><button class="primary">登记版本</button></form></article>
+        <article class="panel"><h2>灰度配置</h2><form id="model-rollout-form" class="form-stack"><label>稳定版本<select id="model-stable"></select></label><label>候选版本<select id="model-candidate"></select></label><label>候选百分比<input id="model-percent" type="number" min="0" max="100" value="0" required></label><button class="primary">保存发布配置</button></form><p class="hint">同一事件数据版本按固定散列分流；回滚时移除候选并将比例置零。显式选择参数时沿用传统路径。</p></article>
+      </section>
+      <section class="page" id="quality">
+        <div class="page-heading"><div><h1>自动数据质量巡检</h1><p>UC5 · 值班组告警、确认和日报（UTC）</p></div><button id="quality-refresh" class="outline">刷新</button></div>
+        <article class="panel"><h2>巡检记录</h2><button id="quality-run" class="outline">立即巡检</button><div id="quality-scans" class="table-wrap"></div></article>
+        <article class="panel"><h2>值班组告警</h2><div id="quality-alerts" class="table-wrap"></div></article>
+        <article class="panel"><h2>当日监控统计</h2><div id="quality-report" class="table-wrap"></div><h3>各站到报率（当日上传CSV）</h3><div id="arrival-report" class="table-wrap"></div></article>
+        <article class="panel"><h2>推送投递状态</h2><p>未配置外部通知时保留待发送记录，站内消息仍可查看。</p><div id="delivery-status" class="table-wrap"></div></article>
+      </section>
+      <section class="page" id="audit">
+        <div class="page-heading"><div><h1>操作与运行留痕</h1><p>M5 · 数据哈希、参数版本、过程快照、签发记录和复算证明</p></div></div>
+        <article class="panel"><h2>追溯说明</h2><p class="hint">每次运行保存原始输入快照、初始状态、参数快照、模拟序列和 SHA-256 摘要。即使后续导入新数据或切换方案，旧预报仍可根据保存的快照复算。</p><p class="hint">每项操作由已登录账号记录。计算、提交和审核分离，历史参数与输入快照可查；归档方案不会删除旧预报。</p></article>
+        <article class="panel"><h2>最近 100 条审计事件</h2><div class="table-wrap" id="audit-table"></div></article>
+      </section>
+      <section class="page" id="correction">
+        <div class="page-heading"><div><h1>实时滚动校正</h1><p>O1 · 观测按时段到达，更新河道出流状态</p></div><button class="outline" id="refresh-corrections">刷新记录</button></div>
+        <article class="panel"><h2>建立校正试验</h2><form class="form-stack" id="correction-form"><label>基础预报<select id="correction-run" required></select></label><div class="form-line"><label>已到达观测时段数<input id="correction-steps" type="number" min="0" max="5000" value="12" required></label><label>校正增益 (0–1)<input id="correction-gain" type="number" min="0" max="1" step="0.01" value="0.5" required></label></div><button type="submit" class="primary">建立校正记录</button></form><p class="hint">从已冻结预报出发，按顺序读取指定数量的历史教学观测。未来降雨沿用原情景，不读取未来流量进行修正。</p></article>
+        <article class="panel"><div class="panel-heading"><h2>滚动过程线</h2><span id="correction-caption" class="hint">请选择一条校正记录</span></div><canvas id="correction-chart" height="350" aria-label="已到达观测、分析状态与未来预报过程线"></canvas><div class="chart-key"><span class="key-observed">已到达观测</span><span class="correction-baseline-key">基础预报</span><span class="correction-analysis-key">校正后状态</span><span class="key-simulated">未来滚动预报</span></div><div class="metric-grid" id="correction-metrics"></div><p id="correction-cutoff" class="hint"></p><form class="form-stack" id="advance-form"><label>下一时段观测流量 (m³/s，留空则使用下一条教学观测)<input type="number" id="advance-observed" min="0" max="10000000" step="any" placeholder="留空：下一条历史观测"></label><button type="submit" class="primary" disabled>接收下一时段并滚动校正</button></form><div class="toolbar correction-toolbar"><button id="correction-replay" class="outline" disabled>校正快照复算</button><button id="correction-download" class="outline" disabled>下载校正记录 JSON</button><span id="correction-feedback" class="hint"></span></div><p class="hint">校正增量单独记账；误差指标仅针对已到达观测的校正前预测，不替代一期检验 DC 或已签发产品。</p></article>
+        <article class="panel"><h2>历史校正记录</h2><div id="corrections-table" class="table-wrap"></div><div class="toolbar history-pager"><button class="outline" id="corrections-prev">上一页</button><span class="hint" id="corrections-page"></span><button class="outline" id="corrections-next">下一页</button></div></article>
+      </section>
+      <section class="page" id="warnings">
+        <div class="page-heading"><div><h1>预警消息中心</h1><p>O2 · 按模拟流量自动判断超阈，站内消息每 10 秒刷新</p></div><button class="outline" id="refresh-warnings">刷新消息</button></div>
+        <article class="panel"><h2>教学阈值配置</h2><p class="hint" id="warning-rule-caption"></p><form id="warning-rule-form" class="form-stack"><div class="form-line"><label>关注阈值 (m³/s)<input type="number" id="watch-threshold" min="0.01" step="any" required></label><label>高流量阈值 (m³/s)<input type="number" id="severe-threshold" min="0.01" step="any" required></label></div><button class="primary" type="submit">保存阈值新版本</button></form><p class="hint">仅管理员可以修改。新规则只作用于后续起报，旧预警保持原规则。阈值为演示设置，不是官方警戒流量；不发送外部短信或邮件。</p></article>
+        <article class="panel"><div class="panel-heading"><h2>超阈消息</h2><label class="hint"><input type="checkbox" id="unread-only"> 仅看未读</label></div><div id="warnings-table" class="table-wrap"></div><div class="toolbar history-pager"><button class="outline" id="warnings-prev">上一页</button><span class="hint" id="warnings-page"></span><button class="outline" id="warnings-next">下一页</button></div></article>
+      </section>
+      <section class="page" id="ensemble">
+        <div class="page-heading"><div><h1>降雨情景集合预报</h1><p>O3 · 并发正演与逐时段经验分位数</p></div><button class="outline" id="refresh-ensembles">刷新记录</button></div>
+        <article class="panel"><h2>新建集合试验</h2><form class="form-stack" id="ensemble-form"><label>基础预报<select id="ensemble-run" required></select></label><div class="ensemble-fields"><label>成员数 (5–50)<input type="number" id="ensemble-members" value="20" min="5" max="50" required></label><label>降雨扰动 ± (%)<input type="number" id="ensemble-spread" value="20" min="1" max="50" step="any" required></label><label>随机种子<input type="number" id="ensemble-seed" value="47" min="0" max="4294967295" required></label></div><button type="submit" class="primary">执行集合预报</button></form><p class="hint">从基础预报冻结快照读取参数与初态；每个成员使用独立降雨比例。保留原始预报，不重新率定。P05–P95 为情景经验分位区间，非真实洪水预报置信区间。</p></article>
+        <article class="panel"><div class="panel-heading"><h2>集合过程线</h2><span id="ensemble-caption" class="hint">请选择一条集合记录</span></div><canvas id="ensemble-chart" height="350" aria-label="集合预报经验分位数区间"></canvas><div class="chart-key"><span class="ensemble-band-key">P05–P95 情景区间</span><span class="ensemble-median-key">P50 中位过程</span><span class="key-simulated">基础预报</span></div><div id="ensemble-metrics" class="metric-grid"></div><div class="toolbar"><button class="outline" id="ensemble-replay" disabled>集合快照复算</button><button class="outline" id="ensemble-download" disabled>下载完整结果 JSON</button><span class="hint" id="ensemble-feedback"></span></div></article>
+        <article class="panel"><h2>历史集合试验</h2><div class="table-wrap" id="ensembles-table"></div><div class="toolbar history-pager"><button class="outline" id="ensembles-prev">上一页</button><span class="hint" id="ensembles-page"></span><button class="outline" id="ensembles-next">下一页</button></div></article>
+      </section>
+      <footer>青河流域洪水预报系统 · 课程二期阶段成果 · 数据与计算仅用于教学演示</footer>
+    </main>
+  </div>
+</body>
+</html>

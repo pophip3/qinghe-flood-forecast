@@ -1,0 +1,319 @@
+{
+  "components": {
+    "schemas": {
+      "HealthOutput": {
+        "properties": {
+          "engine_sha256": {
+            "title": "Engine Sha256",
+            "type": "string"
+          },
+          "engine_version": {
+            "title": "Engine Version",
+            "type": "string"
+          },
+          "status": {
+            "const": "ok",
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "engine_sha256",
+          "engine_version"
+        ],
+        "title": "HealthOutput",
+        "type": "object"
+      },
+      "SimulationInput": {
+        "properties": {
+          "evaporation": {
+            "items": {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            "maxItems": 5000,
+            "minItems": 1,
+            "title": "Evaporation",
+            "type": "array"
+          },
+          "expected_engine_sha256": {
+            "title": "Expected Engine Sha256",
+            "type": "string"
+          },
+          "expected_engine_version": {
+            "title": "Expected Engine Version",
+            "type": "string"
+          },
+          "hydrology_mode": {
+            "default": "conservative",
+            "enum": [
+              "teaching",
+              "conservative"
+            ],
+            "title": "Hydrology Mode",
+            "type": "string"
+          },
+          "params": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "title": "Params",
+            "type": "object"
+          },
+          "rain": {
+            "items": {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            "maxItems": 5000,
+            "minItems": 1,
+            "title": "Rain",
+            "type": "array"
+          },
+          "state": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "title": "State",
+            "type": "object"
+          }
+        },
+        "required": [
+          "rain",
+          "evaporation",
+          "params",
+          "state",
+          "expected_engine_sha256",
+          "expected_engine_version"
+        ],
+        "title": "SimulationInput",
+        "type": "object"
+      },
+      "SimulationOutput": {
+        "properties": {
+          "E": {
+            "items": {
+              "type": "number"
+            },
+            "title": "E",
+            "type": "array"
+          },
+          "PE": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Pe",
+            "type": "array"
+          },
+          "Q": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Q",
+            "type": "array"
+          },
+          "QG": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Qg",
+            "type": "array"
+          },
+          "QI": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Qi",
+            "type": "array"
+          },
+          "QS": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Qs",
+            "type": "array"
+          },
+          "Q_in": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Q In",
+            "type": "array"
+          },
+          "R": {
+            "items": {
+              "type": "number"
+            },
+            "title": "R",
+            "type": "array"
+          },
+          "RG_mm": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Rg Mm",
+            "type": "array"
+          },
+          "RIM": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Rim",
+            "type": "array"
+          },
+          "RI_mm": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Ri Mm",
+            "type": "array"
+          },
+          "RS_mm": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Rs Mm",
+            "type": "array"
+          },
+          "S": {
+            "items": {
+              "type": "number"
+            },
+            "title": "S",
+            "type": "array"
+          },
+          "W": {
+            "items": {
+              "type": "number"
+            },
+            "title": "W",
+            "type": "array"
+          },
+          "hydrology_mode": {
+            "enum": [
+              "teaching",
+              "conservative"
+            ],
+            "title": "Hydrology Mode",
+            "type": "string"
+          },
+          "state_end": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "title": "State End",
+            "type": "object"
+          }
+        },
+        "required": [
+          "Q",
+          "Q_in",
+          "QS",
+          "QI",
+          "QG",
+          "R",
+          "E",
+          "W",
+          "S",
+          "RIM",
+          "PE",
+          "RS_mm",
+          "RI_mm",
+          "RG_mm",
+          "hydrology_mode",
+          "state_end"
+        ],
+        "title": "SimulationOutput",
+        "type": "object"
+      },
+      "SimulationResponse": {
+        "properties": {
+          "engine_sha256": {
+            "title": "Engine Sha256",
+            "type": "string"
+          },
+          "engine_version": {
+            "title": "Engine Version",
+            "type": "string"
+          },
+          "output": {
+            "$ref": "#/components/schemas/SimulationOutput"
+          },
+          "status": {
+            "const": "ok",
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "engine_sha256",
+          "engine_version",
+          "output"
+        ],
+        "title": "SimulationResponse",
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "title": "青河水文模型独立服务",
+    "version": "1.2.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/health": {
+      "get": {
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthOutput"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Health"
+      }
+    },
+    "/v1/simulate": {
+      "post": {
+        "operationId": "run_v1_simulate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SimulationInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimulationResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "409": {
+            "description": "Engine identity mismatch"
+          },
+          "422": {
+            "description": "Invalid simulation input"
+          }
+        },
+        "summary": "Run"
+      }
+    }
+  }
+}

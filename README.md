@@ -10,7 +10,7 @@
 docker compose up --build
 ```
 
-访问 http://localhost:8000 。Compose 只映射本机端口，数据库保存在 `runtime/`。Docker 配置已提供，尚需在目标电脑或 CI 中实际构建验证。
+访问 http://localhost:8000 。Compose 只映射本机端口，数据库保存在 `runtime/`。Docker 配置已提供，远程构建与验收结果见仓库 Actions；个人目标电脑需要独立实测。
 
 不用 Docker 时，推荐 Python 3.12（本机实测），3.11/3.13 为 CI 验证目标，运行：
 
@@ -75,7 +75,7 @@ python scripts/export_openapi.py --check
 python scripts/http_smoke.py http://127.0.0.1:8000
 ```
 
-浏览器实操脚本：`python -m pip install playwright==1.57.0`、`python -m playwright install chromium`、`python scripts/browser_smoke.py`。本版真实 Chromium、Playwright 已在本机完成实操；CI 已配置对应任务，尚未执行远程 CI。实际远程测试结果以仓库 Actions 记录为准。
+浏览器实操脚本：`python -m pip install playwright==1.57.0`、`python -m playwright install chromium`、`python scripts/browser_smoke.py`。本版真实 Chromium、Playwright 已在本机完成实操；CI 已配置对应任务；浏览器任务固定 Ubuntu 24.04 以兼容 Playwright 1.57.0。实际远程测试结果以仓库 Actions 记录为准。
 
 接口定义：`contracts/openapi.json`、`contracts/model-openapi.json`（模型服务），运行时 `/openapi.json`；交互 API 文档为 `/docs`（Swagger UI 默认需要加载在线静态资源）。系统工作台自身无需外部 CDN。
 
